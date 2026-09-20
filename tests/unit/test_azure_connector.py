@@ -14,7 +14,16 @@ from agentflow.connectors.azure import AzureAPIMConfig, AzureAPIMConnector
 
 
 def _run(coro):
-    return asyncio.get_event_loop().run_until_complete(coro)
+    """Run a coroutine in a fresh event loop.
+
+    ``asyncio.get_event_loop()`` fails on Python 3.10+ once a previous
+    async test has closed its loop. A new loop keeps these helpers hermetic.
+    """
+    loop = asyncio.new_event_loop()
+    try:
+        return loop.run_until_complete(coro)
+    finally:
+        loop.close()
 
 
 @pytest.fixture
